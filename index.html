@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot: the assistant that lives in the house | Mortar</title>
+<meta name="description" content="A Pilot rides alongside one house. Today: one room camera in motion bursts, an event log, and a Discord bridge. The stream starts January 1, 2027.">
+<style>
+  :root{--bg:#0a0a0a;--panel:#141414;--panel2:#1b1b1b;--line:#2b2b2b;--text:#f2f2f2;--muted:#a8a8a8;--slate:#7186A0;--slatesoft:#b9c7d8;--teal:#2dd4bf;--ok:#7bc47f;--warn:#e0b34c;--radius:14px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--teal)}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px 64px}
+  header{padding:52px 0 8px}
+  .kicker{color:var(--slatesoft);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:700}
+  h1{font-size:2.6rem;margin:.25em 0 .15em;line-height:1.1}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.08rem}
+  .rule{height:4px;background:var(--slate);border-radius:2px;margin:26px 0 6px}
+  h2{font-size:1.5rem;margin:0 0 6px}
+  h2 .small{display:block;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--slatesoft);font-weight:700;margin-bottom:4px}
+  section{padding:38px 0 6px}
+  section p{color:var(--muted);max-width:70ch}
+  .glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+  .tile{display:block;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--slate);border-radius:var(--radius);padding:16px 14px;text-decoration:none;color:var(--text)}
+  .tile:hover{border-color:var(--slatesoft)}
+  .tile b{display:block;font-size:1rem;margin-bottom:2px}
+  .tile span{color:var(--muted);font-size:.85rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 6px;font-size:1.05rem}
+  .card p{margin:0;color:var(--muted);font-size:.94rem}
+  .mock{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:16px}
+  .mock .bar{background:var(--panel2);padding:10px 16px;font-weight:700;font-size:.9rem;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+  .mock .bar .tag{color:var(--muted);font-weight:400;font-size:.8rem}
+  .row{display:flex;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid #222}
+  .row .t{flex:1}
+  .row .t small{display:block;color:var(--muted)}
+  .chip{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap}
+  .chip.done{background:#17301b;color:var(--ok)} .chip.prog{background:#2e2410;color:var(--warn)}
+  .chip.plan{background:#262626;color:var(--muted)} .chip.cat{background:#232a33;color:var(--slatesoft)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .flow .step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+  .flow .arr{color:var(--slatesoft)}
+  .note{border-left:3px solid var(--slate);padding:2px 0 2px 14px;color:var(--muted);margin-top:16px;max-width:70ch}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .ex{font-size:.72rem;color:var(--muted);border:1px dashed #3a3a3a;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:middle}
+  details{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px}
+  details summary{cursor:pointer;font-weight:700;color:var(--slatesoft)}
+  details details{background:var(--panel2)}
+
+  /* Fade and scroll, from AutoEnpurrtainment (Pierce, Dec 11 2026).
+     Edge fades wait for the scroll so the title never sits under one;
+     reveal is script-added, so no-JS and print keep the whole page. */
+  html{scroll-behavior:smooth}
+  section[id]{scroll-margin-top:21vh}
+  body::before, body::after{content:""; position:fixed; left:0; right:0; height:20vh; z-index:50; pointer-events:none; opacity:0; transition:opacity .45s ease}
+  body::before{top:0; background:linear-gradient(to bottom, var(--bg) 0%, transparent 100%)}
+  body::after{bottom:0; background:linear-gradient(to top, var(--bg) 0%, transparent 100%)}
+  html.fx-scrolled body::before{opacity:1}
+  html.fx-on body::after{opacity:1}
+  html.fx-end body::after{opacity:0}
+  @keyframes fxFadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  @keyframes fxLogoIn{from{opacity:0}to{opacity:1}}
+  header > *{animation:fxFadeUp 1.1s ease-out both}
+  header > img{animation:fxLogoIn 1.6s ease-out both}
+  header > *:nth-child(2){animation-delay:.2s}
+  header > *:nth-child(3){animation-delay:.35s}
+  header > *:nth-child(4){animation-delay:.6s}
+  header > *:nth-child(5){animation-delay:.8s}
+  header > *:nth-child(6){animation-delay:.9s}
+  .reveal{opacity:0; transform:translateY(26px); transition:opacity .8s ease, transform .8s ease}
+  .reveal.in{opacity:1; transform:none}
+  .tile{transition:border-color .25s, transform .25s, box-shadow .25s}
+  .tile:hover{transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  #fxTop{position:fixed; right:1.1rem; bottom:1.2rem; z-index:60; padding:.6rem 1rem; border:1px solid var(--line); border-radius:999px; background:rgba(10,10,10,.88); color:var(--slatesoft); font:600 .8rem/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .45s ease, transform .45s ease}
+  #fxTop.show{opacity:1; transform:none; pointer-events:auto}
+  #fxTop:hover{border-color:var(--slatesoft)}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    header > *{animation:none}
+    .reveal{opacity:1; transform:none; transition:none}
+    .tile{transition:none} .tile:hover{transform:none}
+    body::before, body::after, #fxTop{transition:none}
+  }
+  @media print{
+    body::before, body::after, #fxTop{display:none}
+    .reveal{opacity:1 !important; transform:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Mortar · Product</div>
+  <h1>Pilot</h1>
+  <p class="lede">Named for the pilot fish that rides alongside the shark. A Pilot lives in one house and rides with it. Ours today watches one room in motion bursts, keeps an honest event log, and carries the Discord bridge back to Tank. Two cats, Kevin and Ekko. The stream starts January 1, 2027.</p>
+  <div class="rule"></div>
+</header>
+
+<section id="glance">
+  <h2><span class="small">Start here</span>At a glance</h2>
+  <div class="glance">
+    <a class="tile" href="#what"><b>What a Pilot Is</b><span>One house, one assistant</span></a>
+    <a class="tile" href="#translator"><b>One Bot Translator</b><span>The thesis, in the house</span></a>
+    <a class="tile" href="#outfits"><b>The Outfits</b><span>Streamer · Coach · Publisher</span></a>
+    <a class="tile" href="#streamdesk"><b>Stream Desk</b><span>Tasks, VODs, assets</span></a>
+    <a class="tile" href="#housedesk"><b>House Desk</b><span>Devices, alerts, cameras</span></a>
+    <a class="tile" href="#daycare"><b>Cat Daycare</b><span>Planned for January 1</span></a>
+    <a class="tile" href="#onboarding"><b>First Open</b><span>How a Pilot says hello</span></a>
+    <a class="tile" href="#nonprofit"><b>Nonprofit By Design</b><span>Open research, public failures</span></a>
+  </div>
+</section>
+
+<section id="what">
+  <h2><span class="small">Chapter 1</span>What a Pilot Is</h2>
+  <p>A Pilot is the house's own assistant, not a cloud account, not a call center. It is learning its house, and it says so when it does not know. One camera sees one room; a cat it cannot name stays unnamed. Heavy work can ship out; the Pilot stays home.</p>
+  <div class="grid">
+    <div class="card"><h3>Communication</h3><p>Being built. The Discord bridge is real today; the full front desk, where every message and report lands first, is not finished yet.</p></div>
+    <div class="card"><h3>House automations</h3><p>Home Assistant lives in the house, but the pet devices are not reporting to the Pilot yet. A feeder jam or a full litter drawer is on the planned alert list, not in a live feed.</p></div>
+    <div class="card"><h3>Files &amp; relay</h3><p>Files move through the Pilot's pipeline and the record relays to Tank. Backups are a first cut, with the restore drill still to prove.</p></div>
+  </div>
+</section>
+
+<section id="translator">
+  <h2 style="font-size:clamp(2.2rem,6vw,65px);line-height:1.05;margin:0 0 8px"><span class="small">The thesis, in the house</span>One Bot Translator</h2>
+  <p style="font-size:1.25rem;color:var(--text);font-weight:600;margin:6px 0">Every machine speaks its own language. One Pilot translates.</p>
+  <details>
+    <summary>Surface specs</summary>
+    <p style="margin:12px 0 0">Pierce, Dec 11, 2026, stating the thesis he plans to build his master's work around: “the "right" way to use AI in everyday life, consolidate, remove redundancies, 1 bot translator for all your bot needs”. The Pilot is that translator, scoped to one house. Here is what it actually translates today, and what is still a plan.</p>
+    <div class="mock">
+      <div class="bar">The translator <span class="tag">one house, honestly labeled</span></div>
+      <div>
+        <div class="row"><div class="t"><b>Discord bridge</b><small>Real today: the house's Discord traffic reaches the Pilot and Tank through one bridge, not a bot per channel</small></div><span class="chip done">Live</span></div>
+        <div class="row"><div class="t"><b>Event log</b><small>One honest record of what the house systems saw and did, so a report can be checked instead of trusted</small></div><span class="chip done">Live</span></div>
+        <div class="row"><div class="t"><b>One room camera</b><small>Motion bursts turned into plain lines about Kevin and Ekko, and a cat it cannot name stays unnamed</small></div><span class="chip done">Live</span></div>
+        <div class="row"><div class="t"><b>Pet devices and automations</b><small>Home Assistant lives in the house, but the feeder, fountain, and litter box do not report to the Pilot yet; BLE sensing is not live either</small></div><span class="chip plan">Not reporting yet</span></div>
+        <div class="row"><div class="t"><b>The full front desk</b><small>Planned: every message, alert, and report landing with the Pilot first, in one voice. Being built, not finished</small></div><span class="chip plan">Planned</span></div>
+        <div class="row"><div class="t"><b>The thesis itself</b><small>M.S. in Applied Artificial Intelligence at UMGC, pursuing; coursework starts January 6, 2027. The thesis is planned, not written and not approved yet</small></div><span class="chip plan">Planned</span></div>
+      </div>
+    </div>
+    <details>
+      <summary>Deep reasoning</summary>
+      <p>The everyday AI problem is not a shortage of bots. It is a pile of them: an app per device, an account per app, an alert style per company, and no shared memory between any of them. The human becomes the integration layer, carrying context from screen to screen and translating machine talk by hand. That is the redundancy the thesis wants removed, and the house is where it shows first, because a house is small enough to count the cost.</p>
+      <p>So the Pilot is one face per house, not one bot per job. Streaming, coaching, and publishing are outfits on the same assistant, sharing one record and one set of house rules, instead of three apps that each have to be taught who Kevin and Ekko are. A new capability earns its place by retiring a separate login, inbox, or dashboard, not by adding another one. Where a tool still stands alone, this page says so; consolidation claimed before it runs would be exactly the kind of machine talk the translator exists to clean up.</p>
+      <p>One face also means one place accountability can land. When a report is wrong, there is one log to check and one assistant to correct, and the correction holds for every outfit at once. The limits stay where they were: flush, reset, and master power stay in human hands, the Pilot says when it does not know, and one house with one camera is a working case to study, not proof the thesis is right. Proving it, or finding out where it breaks, is the master's work ahead.</p>
+    </details>
+  </details>
+</section>
+
+<section id="outfits">
+  <h2><span class="small">Chapter 2</span>The Outfits</h2>
+  <p>One Pilot, dressed for the job. The same assistant wears different outfits for different work, and if a Pilot ever lands in someone else's house, choosing its face would be part of setup, not a setting buried three menus deep. Today there is one house.</p>
+  <div class="grid">
+    <div class="card"><h3>Streamer</h3><p>The broadcast outfit. Being built for January 1, 2027: tasks, a VOD pipeline, cat daycare. This will be the face of AutoEnpurrtainment.</p></div>
+    <div class="card"><h3>Coach</h3><p>The life-admin outfit: money, body, and path, kept in Coach. Same Pilot, steadier voice.</p></div>
+    <div class="card"><h3>Publisher</h3><p>The desk outfit: drafts, designs, and the library, kept in Publishing. Same Pilot, red pen in hand.</p></div>
+  </div>
+</section>
+
+<section id="streamdesk">
+  <h2><span class="small">Chapter 3</span>Stream Desk<span class="ex">Example data</span></h2>
+  <p>The Streamer's workbench, being built before January 1: streaming jobs in one list, recordings in one pipeline once there are recordings, files in one registry.</p>
+  <div class="mock">
+    <div class="bar">Tasks <span class="tag">open first, by priority</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Cut the weekend VOD into clips</b><small>Example task · category: editing</small></div><span class="chip prog">High</span></div>
+      <div class="row"><div class="t"><b>Refresh the channel panels</b><small>Example task · category: channel</small></div><span class="chip plan">Normal</span></div>
+      <div class="row"><div class="t"><b>Restock the soundboard</b><small>Example task · category: deck</small></div><span class="chip done">Done</span></div>
+    </div>
+  </div>
+  <div class="mock">
+    <div class="bar">VOD Editor <span class="tag">the pipeline</span></div>
+    <div style="padding:14px 16px">
+      <div class="flow" style="margin-top:0">
+        <span class="step">Raw inbox</span><span class="arr">→</span>
+        <span class="step">Queued</span><span class="arr">→</span>
+        <span class="step">Trimming</span><span class="arr">→</span>
+        <span class="step">Music pass</span><span class="arr">→</span>
+        <span class="step">Done</span>
+      </div>
+      <p style="margin:12px 0 0">Planned: new recordings would scan in automatically, and a watcher would report each job's stage back. No stream has run yet, so there are no recordings to scan.</p>
+    </div>
+  </div>
+  <div class="mock">
+    <div class="bar">Asset registry <span class="tag">folders &amp; files, one map</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Stream Pipeline</b><small>Example folder · raw inbox, editing, archive</small></div><span class="chip cat">Folder</span></div>
+      <div class="row"><div class="t"><b>Sound Bytes</b><small>Example folder · the soundboard's library</small></div><span class="chip cat">Folder</span></div>
+      <div class="row"><div class="t"><b>Channel artwork</b><small>Example asset · panels, banners, overlays</small></div><span class="chip cat">Asset</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="housedesk">
+  <h2><span class="small">Chapter 4</span>House Desk<span class="ex">Example data</span></h2>
+  <p>The Pilot's house side, honestly labeled: what is in the house, what actually reports to the Pilot, and what is still a plan.</p>
+  <div class="mock">
+    <div class="bar">Device plan <span class="tag">what lives in the house</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Smart feeder</b><small>In the house. Its meals do not reach the Pilot yet</small></div><span class="chip plan">Not reporting yet</span></div>
+      <div class="row"><div class="t"><b>Water fountain</b><small>In the house. Level and filter do not reach the Pilot yet</small></div><span class="chip plan">Not reporting yet</span></div>
+      <div class="row"><div class="t"><b>Self-cleaning litter box</b><small>In the house. Cycles and drawer level do not reach the Pilot yet</small></div><span class="chip plan">Not reporting yet</span></div>
+      <div class="row"><div class="t"><b>Cat camera</b><small>One room, motion bursts, last movements it actually saw. More cameras later</small></div><span class="chip done">Live</span></div>
+    </div>
+  </div>
+  <div class="mock">
+    <div class="bar">Alerts <span class="tag">planned, none of these are on yet</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Feeder running low / jammed / offline</b></div><span class="chip plan">Planned</span></div>
+      <div class="row"><div class="t"><b>Fountain low water / filter due</b></div><span class="chip plan">Planned</span></div>
+      <div class="row"><div class="t"><b>Litter drawer full / cycle interrupted</b></div><span class="chip plan">Planned</span></div>
+      <div class="row"><div class="t"><b>Camera offline or clock drifting</b></div><span class="chip plan">Planned</span></div>
+    </div>
+  </div>
+  <p class="note">Camera map, in phases, and we are on phase one: one room. Fixtures and high-traffic spots would come next, the quiet rooms last, and some rooms never get a camera at all. A clock-drift watchdog is planned, not running.</p>
+</section>
+
+<section id="daycare">
+  <h2><span class="small">Chapter 5</span>Cat Daycare</h2>
+  <p>The Streamer outfit's signature trick, planned for the stream starting January 1, 2027: the cats are the show, the game is wallpaper. One camera to start, not a wall. The Pilot does not always know where Kevin and Ekko are; it can show the last movements it actually saw, and sometimes the cat stays unnamed.</p>
+  <div class="mock">
+    <div class="bar">Scenes <span class="tag">planned</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Main Game</b><small>Gameplay first; the one cat cam small or off</small></div><span class="chip cat">Scene</span></div>
+      <div class="row"><div class="t"><b>Cat Wall</b><small>Later, if more cameras earn their place. One room cannot tile</small></div><span class="chip cat">Scene</span></div>
+      <div class="row"><div class="t"><b>Perch / Birdwatch</b><small>Later: a window perch, if a camera ever points at one</small></div><span class="chip cat">Scene</span></div>
+      <div class="row"><div class="t"><b>Daycare</b><small>The one room camera, framed. A name only when the Pilot is sure</small></div><span class="chip cat">Scene</span></div>
+    </div>
+  </div>
+  <div class="mock">
+    <div class="bar">Redeems <span class="tag">planned, not live. Chat moderation and commands are planned too</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Check Kevin</b><small>Would show Kevin's last movements the camera actually saw, if it saw any</small></div><span class="chip plan">Planned</span></div>
+      <div class="row"><div class="t"><b>Check Ekko</b><small>Same deal: last movements seen, no making it up</small></div><span class="chip plan">Planned</span></div>
+      <div class="row"><div class="t"><b>Cat Roulette</b><small>Later, when there is more than one camera to spin</small></div><span class="chip plan">Planned</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="onboarding">
+  <h2><span class="small">Chapter 6</span>First Open</h2>
+  <p>How a Pilot would meet a new house: three rules that do not bend.</p>
+  <div class="grid">
+    <div class="card"><h3>Text first</h3><p>A Pilot's first interaction would be text only. It may gently nudge toward the next feature; it does not perform.</p></div>
+    <div class="card"><h3>Pick your Pilot</h3><p>Choosing the Pilot's avatar would be part of first setup. The face of the house gets chosen by the people who live with it.</p></div>
+    <div class="card"><h3>Controls stay human</h3><p>Flush, reset, and master power always stay in the owner's hands, never the Pilot's. That line is the trust the whole system stands on.</p></div>
+  </div>
+</section>
+
+<section id="nonprofit">
+  <h2><span class="small">Chapter 7</span>Nonprofit By Design</h2>
+  <p style="color:var(--text);font-size:1.15rem;font-weight:600;margin:6px 0">One Pilot, one house, lessons published for anyone building next.</p>
+  <p>Pilot is Mortar lab work, headed nonprofit. Entity and tax status are not decided or formed yet, and no tax status is claimed. What this Pilot learns, including what breaks, gets published in public.</p>
+</section>
+
+<footer>
+  <span><b>Pilot</b> is a product of <a href="https://mortarpg.com">Mortar</a>.</span>
+</footer>
+</div>
+<script>
+  // Fade and scroll, from AutoEnpurrtainment: chapters fade in as they arrive
+  // and back out as they leave, both directions. Reveal is added here, not in
+  // the markup, so the page is whole without script.
+  (function(){
+    var d = document, h = d.documentElement;
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    h.classList.add('fx-on');
+    if(!reduced && 'IntersectionObserver' in window){
+      var els = d.querySelectorAll('section, footer');
+      els.forEach(function(el){ el.classList.add('reveal'); });
+      var io = new IntersectionObserver(function(es){
+        es.forEach(function(e){ e.target.classList.toggle('in', e.isIntersecting); });
+      }, {threshold:.08, rootMargin:'0px 0px -6% 0px'});
+      els.forEach(function(el){ io.observe(el); });
+    }
+    var btn = d.createElement('button');
+    btn.id = 'fxTop'; btn.type = 'button';
+    btn.textContent = '\u2191 At a Glance';
+    btn.setAttribute('aria-label', 'Back to the at a glance contents');
+    d.body.appendChild(btn);
+    btn.addEventListener('click', function(){
+      var t = d.getElementById('glance'), how = reduced ? 'auto' : 'smooth';
+      if(t){ t.scrollIntoView({behavior:how}); } else { scrollTo({top:0, behavior:how}); }
+    });
+    var ticking = false;
+    function update(){
+      ticking = false;
+      var y = scrollY, max = h.scrollHeight - innerHeight;
+      h.classList.toggle('fx-scrolled', y > 40);
+      h.classList.toggle('fx-end', max > 0 && y >= max - 40);
+      btn.classList.toggle('show', y > innerHeight * .6);
+    }
+    addEventListener('scroll', function(){
+      if(!ticking){ ticking = true; requestAnimationFrame(update); }
+    }, {passive:true});
+    addEventListener('resize', update);
+    update();
+  })();
+</script>
+</body>
+</html>
